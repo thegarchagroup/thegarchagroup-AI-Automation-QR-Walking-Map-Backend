@@ -34,6 +34,9 @@ class Place(Base):
     # database id (which sorts alphabetically, not numerically: "10"
     # comes right after "1" that way, which is the bug this field fixes).
     sort_order = Column(Integer, nullable=True, index=True)
+    # How "Get Directions" opens in Google Maps: "walking" or "driving".
+    # NULL means automatic (driving for Worth the Drive, walking for the rest).
+    travel_mode = Column(String, nullable=True)
 
     created_at = Column(DateTime(timezone=True), server_default=func.now())
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())

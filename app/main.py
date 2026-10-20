@@ -4,6 +4,7 @@ from fastapi.staticfiles import StaticFiles
 
 from .config import get_settings
 from .database import Base, engine
+from .migrations import ensure_columns
 from .routers import auth, places, config as config_router, uploads, menu, settings as settings_router, route as route_router
 
 settings = get_settings()
@@ -11,6 +12,8 @@ settings = get_settings()
 # Creates tables if they don't exist yet. Fine for this project's size;
 # a bigger app would use Alembic migrations instead.
 Base.metadata.create_all(bind=engine)
+# Adds any column a newer release needs to an already-existing table.
+ensure_columns(engine)
 
 app = FastAPI(title="WalkGuide API", version="1.0.0")
 

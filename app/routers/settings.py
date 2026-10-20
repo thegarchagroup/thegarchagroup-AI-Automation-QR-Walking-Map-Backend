@@ -18,6 +18,14 @@ DEFAULT_SETTINGS = {
         "the temples, studios and kitchens on your doorstep to a few Garcha "
         "Group favorites worth the trip."
     ),
+    # Shown on every page: the two names in the top bar, and the note above
+    # the Garcha Group logo at the bottom.
+    "topbar_left": "The Serangoon House",
+    "topbar_right": "The Vagabond Club",
+    "footer_note": (
+        "All information is subject to change — please contact each venue "
+        "directly to confirm details before visiting."
+    ),
 }
 
 

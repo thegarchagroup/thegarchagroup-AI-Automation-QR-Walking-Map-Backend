@@ -72,6 +72,7 @@ def create_place(
         lng=payload.lng,
         map_url=payload.map_url,
         sort_order=next_order,
+        travel_mode=payload.travel_mode,
     )
     db.add(place)
     db.commit()

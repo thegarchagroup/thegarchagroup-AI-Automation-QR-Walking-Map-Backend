@@ -1,4 +1,4 @@
-from typing import Optional
+from typing import Literal, Optional
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 
 
@@ -21,6 +21,7 @@ class PlaceBase(BaseModel):
     lng: Optional[float] = None
     map_url: Optional[str] = None
     sort_order: Optional[int] = None
+    travel_mode: Optional[Literal['walking', 'driving']] = None
 
 
 class PlaceCreate(PlaceBase):
@@ -45,6 +46,7 @@ class PlaceUpdate(BaseModel):
     map_url: Optional[str] = None
     category: Optional[str] = None
     sort_order: Optional[int] = None
+    travel_mode: Optional[Literal['walking', 'driving']] = None
 
 
 class PlaceOut(PlaceBase):
@@ -112,6 +114,10 @@ class SettingsUpdate(BaseModel):
 
     home_title: Optional[str] = None
     home_intro: Optional[str] = None
+    # Text shown on every page. These may be left blank, which hides them.
+    topbar_left: Optional[str] = None
+    topbar_right: Optional[str] = None
+    footer_note: Optional[str] = None
 
     @field_validator("home_title", "home_intro")
     @classmethod
@@ -122,6 +128,11 @@ class SettingsUpdate(BaseModel):
         if not v:
             raise ValueError("cannot be blank")
         return v
+
+    @field_validator("topbar_left", "topbar_right", "footer_note")
+    @classmethod
+    def tidy(cls, v):
+        return None if v is None else v.strip()
 
 
 # ---------------------------------------------------------------------------
