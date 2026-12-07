@@ -10,6 +10,10 @@ automatic.
 
 Idempotent: a column that's already there is left alone, and existing
 data is never touched.
+
+The same goes for home-menu sections added in a later release (e.g. the
+Art Tour): the live database already has its menu rows, so a new section
+is added to it here, at the end, without touching the existing ones.
 """
 from sqlalchemy import inspect, text
 
@@ -39,4 +43,47 @@ def ensure_columns(engine) -> list[str]:
             # failure (column still missing) should stop the app starting.
             if not _has_column(engine, table, column):
                 raise
+    return added
+
+
+# Home-menu sections added after the first release. The label and tagline
+# are only the starting text — staff can rename them in the admin. Only ever
+# append to this list.
+NEW_MENU_ITEMS = [
+    {
+        "key": "arttour",
+        "label": "The Vagabond Club Art Tour",
+        "tagline": "Discover the art inside The Vagabond Club",
+    },
+]
+
+
+def ensure_menu_items(engine) -> list[str]:
+    """Add any section from NEW_MENU_ITEMS that the menu doesn't have yet.
+
+    New sections go at the END of the menu, so the order staff have set up
+    is never disturbed. An empty menu table is left alone: that means a
+    brand-new install, which is filled by scripts/seed_menu_items.py.
+    """
+    if "menu_items" not in set(inspect(engine).get_table_names()):
+        return []
+    added = []
+    with engine.begin() as conn:
+        rows = conn.execute(text("SELECT key, sort_order FROM menu_items")).fetchall()
+        if not rows:
+            return []
+        existing = {r[0] for r in rows}
+        next_order = max(r[1] for r in rows) + 1
+        for item in NEW_MENU_ITEMS:
+            if item["key"] in existing:
+                continue
+            conn.execute(
+                text(
+                    "INSERT INTO menu_items (key, label, tagline, sort_order) "
+                    "VALUES (:key, :label, :tagline, :sort_order)"
+                ),
+                {**item, "sort_order": next_order},
+            )
+            added.append(item["key"])
+            next_order += 1
     return added

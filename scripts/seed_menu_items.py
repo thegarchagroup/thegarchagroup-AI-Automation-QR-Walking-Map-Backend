@@ -1,6 +1,6 @@
 """
 Creates the menu_items table (if it doesn't exist) and seeds it with the
-6 home-screen sections, in their current order, using the same
+7 home-screen sections, in their current order, using the same
 label/tagline text that used to live in seed_content.json's MENU array.
 
 Safe to run more than once — it only inserts rows that don't already
@@ -30,6 +30,7 @@ DEFAULT_MENU = [
         "sort_order": 4,
     },
     {"key": "running", "label": "Running Map", "tagline": "A scenic route through the neighborhood.", "sort_order": 5},
+    {"key": "arttour", "label": "The Vagabond Club Art Tour", "tagline": "Discover the art inside The Vagabond Club", "sort_order": 6},
 ]
 
 

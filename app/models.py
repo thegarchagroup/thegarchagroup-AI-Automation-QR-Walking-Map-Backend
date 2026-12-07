@@ -66,7 +66,7 @@ class MenuItem(Base):
 
     __tablename__ = "menu_items"
 
-    key = Column(String, primary_key=True)  # map | see | do | eat | drive | running
+    key = Column(String, primary_key=True)  # map | see | do | eat | drive | running | arttour
     label = Column(String, nullable=False)
     tagline = Column(String, nullable=True)
     sort_order = Column(Integer, nullable=False, index=True)
@@ -112,3 +112,43 @@ class RouteConfig(Base):
     routing_status = Column(String, nullable=True)  # "ok" | "fallback"
     routing_provider = Column(String, nullable=True)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
+
+
+class ArtSection(Base):
+    """
+    The two text blocks on the Art Tour page that aren't a single artwork:
+    key 'designer' (the Salon photo + Jacques Garcia text at the top) and
+    key 'curator' (the "Art curated by Peter Millard" band between the two
+    galleries). `body` holds paragraphs separated by a blank line.
+    """
+
+    __tablename__ = "art_sections"
+
+    key = Column(String, primary_key=True)  # designer | curator
+    label = Column(String, nullable=True)  # small heading above the title
+    title = Column(String, nullable=False)
+    body = Column(Text, nullable=True)
+    image = Column(String, nullable=True)  # bundled filename, or a full URL once uploaded
+
+
+class Artwork(Base):
+    """
+    One artwork in the Art Tour. `gallery` is 'signature' (the first
+    gallery) or 'curated' (the one after the Peter Millard section);
+    `sort_order` is the position within its gallery. `image` is what the
+    pop-up shows; `thumb` is a smaller copy for the gallery tile (when empty
+    the tile uses `image`); `extra_image` is an optional second picture shown
+    in the pop-up above the text.
+    """
+
+    __tablename__ = "artworks"
+
+    id = Column(Integer, primary_key=True, index=True)
+    gallery = Column(String, nullable=False, index=True)
+    sort_order = Column(Integer, nullable=False, index=True, default=0)
+    title = Column(String, nullable=False)
+    byline = Column(String, nullable=True)  # artist / credit line under the title
+    body = Column(Text, nullable=True)  # paragraphs separated by a blank line
+    image = Column(String, nullable=False)
+    thumb = Column(String, nullable=True)
+    extra_image = Column(String, nullable=True)

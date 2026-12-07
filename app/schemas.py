@@ -178,3 +178,114 @@ class RouteOut(BaseModel):
     routing_provider: Optional[str] = None
     # Human-readable outcome of the last save/recalculate (not stored).
     routing_message: Optional[str] = None
+
+
+# ---------------------------------------------------------------------------
+# Art Tour
+# ---------------------------------------------------------------------------
+
+Gallery = Literal['signature', 'curated']
+
+
+def _clean(value):
+    return value.strip() if isinstance(value, str) else value
+
+
+class ArtSectionUpdate(BaseModel):
+    """Partial update. The title can't be blank; the rest can be cleared."""
+
+    label: Optional[str] = None
+    title: Optional[str] = None
+    body: Optional[str] = None
+    image: Optional[str] = None
+
+    @field_validator('label', 'title', 'body', 'image')
+    @classmethod
+    def tidy(cls, v):
+        return _clean(v)
+
+    @field_validator('title')
+    @classmethod
+    def title_not_blank(cls, v):
+        if v is not None and not v:
+            raise ValueError('The title cannot be blank.')
+        return v
+
+
+class ArtSectionOut(BaseModel):
+    key: str
+    label: Optional[str] = None
+    title: str
+    body: Optional[str] = None
+    image: Optional[str] = None
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class ArtworkCreate(BaseModel):
+    gallery: Gallery
+    title: str
+    byline: Optional[str] = None
+    body: Optional[str] = None
+    image: str
+    thumb: Optional[str] = None
+    extra_image: Optional[str] = None
+    sort_order: Optional[int] = None
+
+    @field_validator('title', 'image')
+    @classmethod
+    def required_text(cls, v):
+        v = _clean(v)
+        if not v:
+            raise ValueError('This field cannot be blank.')
+        return v
+
+    @field_validator('byline', 'body', 'thumb', 'extra_image')
+    @classmethod
+    def tidy(cls, v):
+        return _clean(v) or None
+
+
+class ArtworkUpdate(BaseModel):
+    gallery: Optional[Gallery] = None
+    title: Optional[str] = None
+    byline: Optional[str] = None
+    body: Optional[str] = None
+    image: Optional[str] = None
+    thumb: Optional[str] = None
+    extra_image: Optional[str] = None
+    sort_order: Optional[int] = None
+
+    @field_validator('title', 'image')
+    @classmethod
+    def required_text(cls, v):
+        if v is None:
+            return v
+        v = _clean(v)
+        if not v:
+            raise ValueError('This field cannot be blank.')
+        return v
+
+    @field_validator('byline', 'body', 'thumb', 'extra_image')
+    @classmethod
+    def tidy(cls, v):
+        return _clean(v) or None
+
+
+class ArtworkOut(BaseModel):
+    id: int
+    gallery: str
+    sort_order: int
+    title: str
+    byline: Optional[str] = None
+    body: Optional[str] = None
+    image: str
+    thumb: Optional[str] = None
+    extra_image: Optional[str] = None
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+class ArtTourOut(BaseModel):
+    sections: dict[str, ArtSectionOut]
+    artworks: list[ArtworkOut]
